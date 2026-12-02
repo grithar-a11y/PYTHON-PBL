@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Student Registration | Fee Management System{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h2 class="auth-title">Student Registration</h2>
+            <p class="auth-subtitle">Create your college fee tracking account</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('register') }}">
+            <!-- Full Name -->
+            <div class="form-group">
+                <label for="name" class="form-label">Full Name</label>
+                <input type="text" id="name" name="name" class="form-control" 
+                       placeholder="e.g. Rahul Sharma" value="{{ name if name else '' }}" required autofocus>
+            </div>
+
+            <!-- College Email -->
+            <div class="form-group">
+                <label for="email" class="form-label">College Email Address</label>
+                <input type="email" id="email" name="email" class="form-control" 
+                       placeholder="student@college.edu" value="{{ email if email else '' }}" required>
+                <div class="form-text">Each email can only be registered once.</div>
+            </div>
+
+            <!-- Course Selection -->
+            <div class="form-group">
+                <label for="course" class="form-label">Degree / Course</label>
+                <select id="course" name="course" class="form-control" required>
+                    <option value="" disabled {% if not course %}selected{% endif %}>Select your academic program</option>
+                    <option value="B.Tech Computer Science" {% if course == 'B.Tech Computer Science' %}selected{% endif %}>B.Tech Computer Science</option>
+                    <option value="B.Tech Information Technology" {% if course == 'B.Tech Information Technology' %}selected{% endif %}>B.Tech Information Technology</option>
+                    <option value="B.Tech Electronics & Comm" {% if course == 'B.Tech Electronics & Comm' %}selected{% endif %}>B.Tech Electronics & Comm</option>
+                    <option value="B.Tech Mechanical Engineering" {% if course == 'B.Tech Mechanical Engineering' %}selected{% endif %}>B.Tech Mechanical Engineering</option>
+                    <option value="Bachelor of Computer Applications (BCA)" {% if course == 'Bachelor of Computer Applications (BCA)' %}selected{% endif %}>Bachelor of Computer Applications (BCA)</option>
+                    <option value="Master of Computer Applications (MCA)" {% if course == 'Master of Computer Applications (MCA)' %}selected{% endif %}>Master of Computer Applications (MCA)</option>
+                    <option value="B.Sc Computer Science" {% if course == 'B.Sc Computer Science' %}selected{% endif %}>B.Sc Computer Science</option>
+                </select>
+            </div>
+
+            <!-- Password Fields -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" id="password" name="password" class="form-control" 
+                           placeholder="At least 6 characters" required minlength="6">
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm_password" class="form-label">Confirm Password</label>
+                    <input type="password" id="confirm_password" name="confirm_password" class="form-control" 
+                           placeholder="Re-enter password" required minlength="6">
+                </div>
+            </div>
+
+            <div style="background-color: var(--primary-light); padding: 0.75rem 1rem; border-radius: var(--radius-sm); margin-bottom: 1.25rem; font-size: 0.85rem; color: var(--primary-dark);">
+                ℹ️ <strong>Automatic ID Assignment:</strong> You will be automatically assigned a unique Student ID (e.g., <strong>STU001, STU002</strong>) upon registration.
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block btn-lg">
+                Register Student Account
+            </button>
+        </form>
+
+        <div style="text-align: center; margin-top: 1.5rem; font-size: 0.9rem; color: var(--text-secondary);">
+            Already registered? <a href="{{ url_for('login') }}" style="color: var(--primary-color); font-weight: 600;">Login here</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

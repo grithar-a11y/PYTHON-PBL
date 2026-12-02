@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Home | College Fee Management System{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <h1>College Fee Management & Payment Tracking</h1>
+    <p>
+        Say goodbye to long bank queues, manual calculation errors, and lost receipts.
+        A transparent, real-time portal for students to track dues and pay online, and for college administration to manage fee structures effortlessly.
+    </p>
+    <div class="hero-actions">
+        <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg" style="background-color: #ffffff; color: #1e3a8a;">
+            Portal Login &rarr;
+        </a>
+        <a href="{{ url_for('register') }}" class="btn btn-outline btn-lg" style="color: #ffffff; border-color: #ffffff;">
+            New Student Registration
+        </a>
+    </div>
+</section>
+
+<!-- Key System Features Grid -->
+<section class="features-grid">
+    <div class="feature-box">
+        <div class="feature-icon">🛡️</div>
+        <h3>Role-Based Portals</h3>
+        <p>Separate secure logins for Students and Administrators with password hashing and session-protected dashboards.</p>
+    </div>
+
+    <div class="feature-box">
+        <div class="feature-icon">⚡</div>
+        <h3>Instant Auto Calculations</h3>
+        <p>Total fees, payments received, and pending balances are computed automatically from SQLite database queries.</p>
+    </div>
+
+    <div class="feature-box">
+        <div class="feature-icon">💳</div>
+        <h3>Online Payment (Razorpay Flow)</h3>
+        <p>Pay dues online anytime using UPI, Debit/Credit Card, or Net Banking with simulated order generation and verification.</p>
+    </div>
+
+    <div class="feature-box">
+        <div class="feature-icon">📄</div>
+        <h3>Digital Receipt Generation</h3>
+        <p>Instant official digital payment receipts generated on transaction completion with print and PDF saving support.</p>
+    </div>
+</section>
+
+<!-- Admin Credentials Notice Card -->
+<div class="card" style="border-left: 4px solid var(--primary-color);">
+    <h3 style="font-size: 1.1rem; color: var(--secondary-color); margin-bottom: 0.5rem;">
+        📌 Evaluation Quick Reference
+    </h3>
+    <p style="font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 0.8rem;">
+        The database starts completely empty (no sample students, dummy fees, or fake payments).
+        The only pre-seeded record is the default Administrator account:
+    </p>
+    <ul style="margin-left: 1.5rem; font-size: 0.9rem; color: var(--text-primary); line-height: 1.8;">
+        <li><strong>Admin Username / Email:</strong> <code>admin</code> or <code>admin@college.edu</code></li>
+        <li><strong>Admin Password:</strong> <code>admin123</code></li>
+        <li><strong>Student Registration:</strong> New students can click <a href="{{ url_for('register') }}">Student Register</a> to be assigned an automatic Student ID (e.g., STU001).</li>
+    </ul>
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Pay Fees | College Fee Management System{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card" style="max-width: 540px;">
+        <div class="auth-header">
+            <h2 class="auth-title">Online Fee Payment</h2>
+            <p class="auth-subtitle">Select or enter the fee amount you wish to pay</p>
+        </div>
+
+        <!-- Pending Fee Summary Box -->
+        <div style="background-color: #f8fafc; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.9rem;">
+                <span style="color: var(--text-secondary);">Student ID:</span>
+                <strong>{{ session.get('student_id') }} ({{ session.get('name') }})</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.9rem;">
+                <span style="color: var(--text-secondary);">Total Assigned Fee:</span>
+                <span>₹{{ "{:,.2f}".format(fee.total_fee) }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.9rem;">
+                <span style="color: var(--text-secondary);">Amount Already Paid:</span>
+                <span style="color: var(--accent-color);">₹{{ "{:,.2f}".format(fee.paid_fee) }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding-top: 0.6rem; border-top: 2px dashed var(--border-dark); font-size: 1.1rem; font-weight: 800;">
+                <span style="color: var(--danger-color);">Pending Balance Due:</span>
+                <span style="color: var(--danger-color);">₹{{ "{:,.2f}".format(fee.pending_fee) }}</span>
+            </div>
+        </div>
+
+        <!-- Payment Amount Form -->
+        <form method="POST" action="{{ url_for('pay_fee') }}">
+            <div class="form-group">
+                <label for="amount" class="form-label">Payment Amount (₹)</label>
+                <div style="position: relative;">
+                    <span style="position: absolute; left: 12px; top: 10px; font-weight: 700; color: var(--text-secondary); font-size: 1.1rem;">₹</span>
+                    <input type="number" id="amount" name="amount" class="form-control" 
+                           style="padding-left: 32px; font-size: 1.15rem; font-weight: 700;"
+                           min="1" max="{{ fee.pending_fee }}" step="any"
+                           value="{{ fee.pending_fee }}"
+                           placeholder="Enter amount to pay" required autofocus>
+                </div>
+                <div class="form-text">
+                    Amount must be greater than ₹0 and cannot exceed the pending balance of ₹{{ "{:,.2f}".format(fee.pending_fee) }}.
+                </div>
+            </div>
+
+            <!-- Quick Amount Selector Buttons -->
+            <div style="display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap;">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="setAmount({{ fee.pending_fee }})">
+                    Full Pending (₹{{ "{:,.0f}".format(fee.pending_fee) }})
+                </button>
+                {% if fee.pending_fee >= 1000 %}
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="setAmount({{ (fee.pending_fee / 2)|round(0, 'floor') }})">
+                        50% (₹{{ "{:,.0f}".format(fee.pending_fee / 2) }})
+                    </button>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="btn btn-success btn-block btn-lg" style="margin-bottom: 0.8rem;">
+                Proceed to Payment Gateway &rarr;
+            </button>
+
+            <a href="{{ url_for('student_dashboard') }}" class="btn btn-secondary btn-block">
+                Cancel & Return to Dashboard
+            </a>
+        </form>
+    </div>
+</div>
+
+<script>
+    function setAmount(val) {
+        document.getElementById('amount').value = val;
+    }
+</script>
+{% endblock %}

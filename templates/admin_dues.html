@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Pending Dues Report | Admin Portal{% endblock %}
+
+{% block content %}
+<!-- Dues Summary Card -->
+<div class="card" style="border-left: 4px solid var(--danger-color); background: linear-gradient(to right, #ffffff, #fff5f5);">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h2 style="font-size: 1.5rem; color: var(--danger-color); font-weight: 800;">
+                Pending Fee Dues Summary
+            </h2>
+            <p style="color: var(--text-secondary); font-size: 0.95rem;">
+                Students with unpaid or partially paid college fees requiring collection follow-up.
+            </p>
+        </div>
+        <div style="text-align: right;">
+            <div style="font-size: 0.85rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 600;">
+                Total Outstanding Balance
+            </div>
+            <div style="font-size: 1.8rem; font-weight: 800; color: var(--danger-color);">
+                ₹{{ "{:,.2f}".format(total_dues_sum) }}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header" style="flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h3 class="card-title">Students with Outstanding Balances</h3>
+            <p class="card-subtitle">{{ dues|length }} student(s) currently have unpaid balances</p>
+        </div>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary btn-sm">
+            &larr; Back to Dashboard
+        </a>
+    </div>
+
+    {% if dues %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Student ID</th>
+                        <th>Student Details</th>
+                        <th>Course</th>
+                        <th>Total Fee</th>
+                        <th>Paid Fee</th>
+                        <th>Pending Dues</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in dues %}
+                        <tr>
+                            <td><strong>{{ d.student_id }}</strong></td>
+                            <td>
+                                <div style="font-weight: 600;">{{ d.name }}</div>
+                                <div style="font-size: 0.8rem; color: var(--text-secondary);">
+                                    <a href="mailto:{{ d.email }}" style="color: inherit; text-decoration: underline;">{{ d.email }}</a>
+                                </div>
+                            </td>
+                            <td>{{ d.course }}</td>
+                            <td>₹{{ "{:,.2f}".format(d.total_fee) }}</td>
+                            <td style="color: var(--accent-color); font-weight: 600;">
+                                ₹{{ "{:,.2f}".format(d.paid_fee) }}
+                            </td>
+                            <td style="color: var(--danger-color); font-weight: 800; font-size: 1.05rem;">
+                                ₹{{ "{:,.2f}".format(d.pending_fee) }}
+                            </td>
+                            <td>
+                                {% if d.status == 'Partial' %}
+                                    <span class="badge badge-partial">Partial</span>
+                                {% else %}
+                                    <span class="badge badge-pending">Pending</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{{ url_for('manage_fee', student_id=d.student_id) }}" class="btn btn-outline btn-sm">
+                                    Manage Fee
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">🎉</div>
+            <h4 class="empty-title">No pending dues found!</h4>
+            <p class="empty-desc">
+                All registered students with assigned fees have cleared their balances completely, or no fees have been assigned yet.
+            </p>
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">Return to Dashboard</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Login | College Fee Management System{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h2 class="auth-title">Portal Login</h2>
+            <p class="auth-subtitle">Select your account role and enter credentials</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('login') }}">
+            <!-- Role Selection Tabs -->
+            <label class="form-label" style="margin-bottom: 0.5rem;">Select Role</label>
+            <div class="role-selector">
+                <div class="role-option">
+                    <input type="radio" id="role_student" name="role" value="student" 
+                           {% if selected_role != 'admin' %}checked{% endif %}
+                           onchange="updateLoginLabel()">
+                    <label for="role_student">🎓 Student</label>
+                </div>
+                <div class="role-option">
+                    <input type="radio" id="role_admin" name="role" value="admin"
+                           {% if selected_role == 'admin' %}checked{% endif %}
+                           onchange="updateLoginLabel()">
+                    <label for="role_admin">🛡️ Administrator</label>
+                </div>
+            </div>
+
+            <!-- Login Identifier (Student ID / Username / Email) -->
+            <div class="form-group">
+                <label for="login_identifier" id="login-label" class="form-label">
+                    {% if selected_role == 'admin' %}
+                        Admin Username or Email
+                    {% else %}
+                        Student ID (e.g. STU001) or Email
+                    {% endif %}
+                </label>
+                <input type="text" id="login_identifier" name="login_identifier" class="form-control"
+                       placeholder="Enter your ID, username or email" 
+                       value="{{ login_identifier if login_identifier else '' }}" required autofocus>
+            </div>
+
+            <!-- Password -->
+            <div class="form-group">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" id="password" name="password" class="form-control" 
+                       placeholder="Enter your account password" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top: 1.2rem;">
+                Sign In &rarr;
+            </button>
+        </form>
+
+        <div style="text-align: center; margin-top: 1.5rem; font-size: 0.9rem; color: var(--text-secondary);">
+            Are you a student without an account? 
+            <a href="{{ url_for('register') }}" style="color: var(--primary-color); font-weight: 600;">Register here</a>
+        </div>
+
+        <!-- Evaluation Quick Login Hint -->
+        <div style="margin-top: 1.5rem; padding: 0.8rem; background-color: #f8fafc; border: 1px dashed var(--border-dark); border-radius: var(--radius-sm); font-size: 0.8rem; color: var(--text-secondary);">
+            <strong>Admin Login Hint:</strong><br>
+            Role: <em>Administrator</em> | Username: <code>admin</code> | Password: <code>admin123</code>
+        </div>
+    </div>
+</div>
+
+<script>
+    function updateLoginLabel() {
+        const isAdmin = document.getElementById('role_admin').checked;
+        const label = document.getElementById('login-label');
+        const input = document.getElementById('login_identifier');
+        if (isAdmin) {
+            label.textContent = "Admin Username or Email";
+            input.placeholder = "admin or admin@college.edu";
+        } else {
+            label.textContent = "Student ID (e.g. STU001) or Email";
+            input.placeholder = "STU001 or student@college.edu";
+        }
+    }
+</script>
+{% endblock %}

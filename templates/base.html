@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}College Fee Management System{% endblock %}</title>
+    <!-- Custom Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <!-- Navigation Header -->
+    <header class="navbar no-print">
+        <div class="nav-container">
+            <!-- Brand Logo -->
+            <a href="{{ url_for('home') }}" class="brand-logo">
+                <div class="brand-icon">₹</div>
+                <span>Apex College Fee Portal</span>
+            </a>
+
+            <!-- Navigation Links -->
+            <nav>
+                <ul class="nav-links">
+                    {% if session.get('user_id') %}
+                        <!-- Links when user is logged in -->
+                        {% if session.get('role') == 'admin' %}
+                            <li><a href="{{ url_for('admin_dashboard') }}" class="nav-link">Students Overview</a></li>
+                            <li><a href="{{ url_for('admin_pending_dues') }}" class="nav-link">Pending Dues</a></li>
+                            <li><a href="{{ url_for('admin_transactions') }}" class="nav-link">All Transactions</a></li>
+                            <li>
+                                <span class="user-badge">
+                                    <span class="role-tag admin">Admin</span>
+                                    <span>{{ session.get('name') }}</span>
+                                </span>
+                            </li>
+                        {% else %}
+                            <li><a href="{{ url_for('student_dashboard') }}" class="nav-link">My Dashboard</a></li>
+                            <li><a href="{{ url_for('pay_fee') }}" class="nav-link">Pay Fees</a></li>
+                            <li>
+                                <span class="user-badge">
+                                    <span class="role-tag student">{{ session.get('student_id') }}</span>
+                                    <span>{{ session.get('name') }}</span>
+                                </span>
+                            </li>
+                        {% endif %}
+                        <li><a href="{{ url_for('logout') }}" class="btn btn-danger btn-sm">Logout</a></li>
+                    {% else %}
+                        <!-- Links when user is a guest / not logged in -->
+                        <li><a href="{{ url_for('home') }}" class="nav-link">Home</a></li>
+                        <li><a href="{{ url_for('register') }}" class="nav-link">Student Register</a></li>
+                        <li><a href="{{ url_for('login') }}" class="btn btn-primary btn-sm">Login</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Page Content Area -->
+    <main class="main-content">
+        <div class="container">
+
+            <!-- Flash Messages Notification Container -->
+            <div class="flash-container no-print">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}">
+                                <span>{{ message }}</span>
+                                <button type="button" class="alert-close" onclick="this.parentElement.style.display='none';">&times;</button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+            </div>
+
+            <!-- Page-Specific Template Content Block -->
+            {% block content %}{% endblock %}
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer no-print">
+        <div class="container">
+            <p><strong>Fee Management & Payment Tracking System</strong> | Apex Institute of Technology</p>
+            <p style="margin-top: 0.3rem; font-size: 0.8rem; color: #94a3b8;">
+                Built with Python (Flask), HTML, CSS, and SQLite3. Designed for transparent, queue-free college fee administration.
+            </p>
+        </div>
+    </footer>
+
+</body>
+</html>

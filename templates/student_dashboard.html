@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard | Fee Management System{% endblock %}
+
+{% block content %}
+<!-- Student Profile Banner -->
+<div class="card" style="background: linear-gradient(to right, #ffffff, #f0f7ff); border-left: 4px solid var(--primary-color);">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.3rem;">
+                <h2 style="font-size: 1.5rem; color: var(--secondary-color);">{{ session.get('name') }}</h2>
+                <span class="badge" style="background-color: var(--primary-light); color: var(--primary-color); font-size: 0.85rem;">
+                    {{ session.get('student_id') }}
+                </span>
+            </div>
+            <p style="color: var(--text-secondary); font-size: 0.95rem;">
+                <strong>Course:</strong> {{ session.get('course') }} &nbsp;|&nbsp; 
+                <strong>Email:</strong> {{ session.get('email') }} &nbsp;|&nbsp;
+                <strong>Academic Year:</strong> {{ fee.academic_year }}
+            </p>
+        </div>
+
+        <div>
+            {% if fee.total_fee > 0 and fee.pending_fee > 0 %}
+                <a href="{{ url_for('pay_fee') }}" class="btn btn-success btn-lg">
+                    💳 Pay Fees Now (₹{{ "{:,.2f}".format(fee.pending_fee) }})
+                </a>
+            {% elif fee.total_fee > 0 and fee.pending_fee == 0 %}
+                <button class="btn btn-secondary btn-lg" disabled>
+                    ✅ All Dues Cleared
+                </button>
+            {% else %}
+                <button class="btn btn-secondary btn-lg" disabled title="No fee has been assigned yet">
+                    💳 Pay Fees (Pending Assignment)
+                </button>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Automatic Fee Summary Cards -->
+<div class="stats-grid">
+    <!-- Card 1: Total Fee -->
+    <div class="stat-card blue">
+        <div class="stat-label">Total Fee Assigned</div>
+        <div class="stat-value">₹{{ "{:,.2f}".format(fee.total_fee) }}</div>
+        <div class="stat-meta">{{ fee.description }}</div>
+    </div>
+
+    <!-- Card 2: Paid Fee -->
+    <div class="stat-card green">
+        <div class="stat-label">Total Fee Paid</div>
+        <div class="stat-value" style="color: var(--accent-color);">
+            ₹{{ "{:,.2f}".format(fee.paid_fee) }}
+        </div>
+        <div class="stat-meta">Verified online transactions</div>
+    </div>
+
+    <!-- Card 3: Pending Balance -->
+    <div class="stat-card {% if fee.pending_fee > 0 %}red{% else %}green{% endif %}">
+        <div class="stat-label">Remaining Balance Due</div>
+        <div class="stat-value" style="color: {% if fee.pending_fee > 0 %}var(--danger-color){% else %}var(--accent-color){% endif %};">
+            ₹{{ "{:,.2f}".format(fee.pending_fee) }}
+        </div>
+        <div class="stat-meta">Automatically computed</div>
+    </div>
+
+    <!-- Card 4: Status -->
+    <div class="stat-card amber">
+        <div class="stat-label">Current Status</div>
+        <div style="margin-top: 0.4rem;">
+            {% if fee.status == 'Paid' %}
+                <span class="badge badge-paid" style="font-size: 0.95rem; padding: 0.4rem 0.8rem;">Fully Paid</span>
+            {% elif fee.status == 'Partial' %}
+                <span class="badge badge-partial" style="font-size: 0.95rem; padding: 0.4rem 0.8rem;">Partially Paid</span>
+            {% elif fee.status == 'Pending' %}
+                <span class="badge badge-pending" style="font-size: 0.95rem; padding: 0.4rem 0.8rem;">Payment Pending</span>
+            {% else %}
+                <span class="badge badge-not-assigned" style="font-size: 0.95rem; padding: 0.4rem 0.8rem;">Fee Not Assigned</span>
+            {% endif %}
+        </div>
+        <div class="stat-meta">Real-time status</div>
+    </div>
+</div>
+
+<!-- Friendly Message if Fee is not yet assigned -->
+{% if fee.total_fee == 0 %}
+<div class="card" style="background-color: #fefce8; border: 1px solid #fef08a; text-align: center; padding: 1.8rem;">
+    <div style="font-size: 2rem; margin-bottom: 0.5rem;">📋</div>
+    <h3 style="color: #854d0e; font-size: 1.15rem; margin-bottom: 0.4rem;">No fee has been assigned yet</h3>
+    <p style="color: #713f12; font-size: 0.9rem; max-width: 600px; margin: 0 auto;">
+        The college administration has not yet configured your fee structure for this academic term. 
+        Once the admin assigns your tuition/exam fees, your total and pending balance will automatically appear here.
+    </p>
+</div>
+{% endif %}
+
+<!-- Payment History Table -->
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h3 class="card-title">Payment History</h3>
+            <p class="card-subtitle">All past fee payments made for {{ session.get('student_id') }}</p>
+        </div>
+        {% if fee.total_fee > 0 and fee.pending_fee > 0 %}
+            <a href="{{ url_for('pay_fee') }}" class="btn btn-outline btn-sm">Make a Payment</a>
+        {% endif %}
+    </div>
+
+    {% if payments %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Date & Time</th>
+                        <th>Receipt No</th>
+                        <th>Payment ID</th>
+                        <th>Payment Method</th>
+                        <th>Amount Paid</th>
+                        <th>Status</th>
+                        <th>Receipt</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in payments %}
+                        <tr>
+                            <td>{{ p.payment_date }}</td>
+                            <td><strong>{{ p.receipt_no }}</strong></td>
+                            <td><code style="font-size: 0.85rem;">{{ p.payment_id }}</code></td>
+                            <td>{{ p.payment_method }}</td>
+                            <td style="font-weight: 700; color: var(--accent-color);">
+                                ₹{{ "{:,.2f}".format(p.amount) }}
+                            </td>
+                            <td>
+                                <span class="badge badge-paid">{{ p.status }}</span>
+                            </td>
+                            <td>
+                                <a href="{{ url_for('view_receipt', receipt_no=p.receipt_no) }}" class="btn btn-secondary btn-sm">
+                                    📄 View Receipt
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <!-- Friendly Empty State for Payments -->
+        <div class="empty-state">
+            <div class="empty-icon">💳</div>
+            <h4 class="empty-title">No payments made yet</h4>
+            <p class="empty-desc">
+                When you pay your college fees online, each transaction record and official downloadable receipt will appear here.
+            </p>
+            {% if fee.total_fee > 0 and fee.pending_fee > 0 %}
+                <a href="{{ url_for('pay_fee') }}" class="btn btn-primary">Pay Fees Now</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

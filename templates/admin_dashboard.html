@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard | College Fee Management System{% endblock %}
+
+{% block content %}
+<!-- Admin Dashboard Header -->
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+    <div>
+        <h2 style="font-size: 1.6rem; color: var(--secondary-color); font-weight: 800;">Administrator Dashboard</h2>
+        <p style="color: var(--text-secondary); font-size: 0.95rem;">
+            Overview of college fee structures, collections, student dues, and transactions.
+        </p>
+    </div>
+
+    <div style="display: flex; gap: 0.6rem;">
+        <a href="{{ url_for('admin_pending_dues') }}" class="btn btn-outline btn-sm">
+            ⚠️ View Pending Dues
+        </a>
+        <a href="{{ url_for('admin_transactions') }}" class="btn btn-secondary btn-sm">
+            📜 All Transactions
+        </a>
+    </div>
+</div>
+
+<!-- System Statistics Grid -->
+<div class="stats-grid">
+    <!-- Stat 1: Total Students -->
+    <div class="stat-card blue">
+        <div class="stat-label">Total Students</div>
+        <div class="stat-value">{{ stats.total_students }}</div>
+        <div class="stat-meta">Registered student accounts</div>
+    </div>
+
+    <!-- Stat 2: Total Fees Assigned -->
+    <div class="stat-card blue">
+        <div class="stat-label">Total Fees Assigned</div>
+        <div class="stat-value">₹{{ "{:,.2f}".format(stats.total_assigned) }}</div>
+        <div class="stat-meta">Sum of all student fee structures</div>
+    </div>
+
+    <!-- Stat 3: Total Collected -->
+    <div class="stat-card green">
+        <div class="stat-label">Total Fees Collected</div>
+        <div class="stat-value" style="color: var(--accent-color);">
+            ₹{{ "{:,.2f}".format(stats.total_collected) }}
+        </div>
+        <div class="stat-meta">Verified online payments</div>
+    </div>
+
+    <!-- Stat 4: Total Pending -->
+    <div class="stat-card red">
+        <div class="stat-label">Total Pending Dues</div>
+        <div class="stat-value" style="color: var(--danger-color);">
+            ₹{{ "{:,.2f}".format(stats.total_pending) }}
+        </div>
+        <div class="stat-meta">Unpaid outstanding balance</div>
+    </div>
+</div>
+
+<!-- Student Fee Management Section -->
+<div class="card">
+    <div class="card-header" style="flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h3 class="card-title">Student Fee Records</h3>
+            <p class="card-subtitle">Manage individual fee structures and track collection status</p>
+        </div>
+
+        <!-- Search Bar -->
+        <form method="GET" action="{{ url_for('admin_dashboard') }}" class="search-bar" style="margin-bottom: 0;">
+            <input type="text" name="search" class="form-control search-input" 
+                   placeholder="Search by Name or Student ID..." 
+                   value="{{ search_query }}">
+            <button type="submit" class="btn btn-primary btn-sm">Search</button>
+            {% if search_query %}
+                <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary btn-sm">Clear</a>
+            {% endif %}
+        </form>
+    </div>
+
+    {% if students %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Student ID</th>
+                        <th>Name</th>
+                        <th>Course</th>
+                        <th>Total Fee</th>
+                        <th>Paid Fee</th>
+                        <th>Pending Dues</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in students %}
+                        <tr>
+                            <td><strong>{{ s.student_id }}</strong></td>
+                            <td>
+                                <div style="font-weight: 600;">{{ s.name }}</div>
+                                <div style="font-size: 0.8rem; color: var(--text-secondary);">{{ s.email }}</div>
+                            </td>
+                            <td>{{ s.course }}</td>
+                            <td>₹{{ "{:,.2f}".format(s.total_fee) }}</td>
+                            <td style="color: var(--accent-color); font-weight: 600;">
+                                ₹{{ "{:,.2f}".format(s.paid_fee) }}
+                            </td>
+                            <td style="color: {% if s.pending_fee > 0 %}var(--danger-color){% else %}var(--text-secondary){% endif %}; font-weight: 700;">
+                                ₹{{ "{:,.2f}".format(s.pending_fee) }}
+                            </td>
+                            <td>
+                                {% if s.status == 'Paid' %}
+                                    <span class="badge badge-paid">Paid</span>
+                                {% elif s.status == 'Partial' %}
+                                    <span class="badge badge-partial">Partial</span>
+                                {% elif s.status == 'Pending' %}
+                                    <span class="badge badge-pending">Pending</span>
+                                {% else %}
+                                    <span class="badge badge-not-assigned">Not Assigned</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{{ url_for('manage_fee', student_id=s.student_id) }}" class="btn btn-primary btn-sm">
+                                    {% if s.total_fee > 0 %}✏️ Update Fee{% else %}➕ Assign Fee{% endif %}
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <!-- Empty State for Admin -->
+        <div class="empty-state">
+            <div class="empty-icon">👥</div>
+            {% if search_query %}
+                <h4 class="empty-title">No matching students found</h4>
+                <p class="empty-desc">No student matched the search criteria "{{ search_query }}".</p>
+                <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">View All Students</a>
+            {% else %}
+                <h4 class="empty-title">The database is currently empty</h4>
+                <p class="empty-desc">
+                    No students have registered yet. As soon as a student registers via the registration page, their details will appear here.
+                </p>
+                <a href="{{ url_for('register') }}" class="btn btn-primary" target="_blank">
+                    Open Student Registration (New Tab)
+                </a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

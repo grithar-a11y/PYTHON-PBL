@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}Payment Receipt #{{ receipt.receipt_no }} | Apex College{% endblock %}
+
+{% block content %}
+<div class="receipt-wrapper">
+    <!-- Official Printable Receipt Card -->
+    <div class="receipt-card">
+        <!-- Receipt Header -->
+        <div class="receipt-header">
+            <div class="receipt-college-title">Apex Institute of Technology</div>
+            <div class="receipt-college-subtitle">Department of Accounts & Fee Collection | Affiliated with State Technological University</div>
+            <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.2rem;">Campus Road, Academic City, Knowledge Park - 560001</div>
+            <div>
+                <span class="receipt-badge-title">Official Fee Payment Receipt</span>
+            </div>
+        </div>
+
+        <!-- Receipt Metadata Grid -->
+        <div class="receipt-meta-grid">
+            <!-- Left Column: Student Details -->
+            <div class="receipt-meta-group">
+                <h4>Student Information</h4>
+                <div class="receipt-meta-item">
+                    <span class="receipt-meta-label">Student ID:</span>
+                    <span class="receipt-meta-value">{{ receipt.student_id }}</span>
+                </div>
+                <div class="receipt-meta-item">
+                    <span class="receipt-meta-label">Student Name:</span>
+                    <span class="receipt-meta-value">{{ receipt.student_name }}</span>
+                </div>
+                <div class="receipt-meta-item">
+                    <span class="receipt-meta-label">Course / Program:</span>
+                    <span class="receipt-meta-value">{{ receipt.course }}</span>
+                </div>
+                <div class="receipt-meta-item">
+                    <span class="receipt-meta-label">Email:</span>
+                    <span class="receipt-meta-value">{{ receipt.email }}</span>
+                </div>
+            </div>
+
+            <!-- Right Column: Transaction Details -->
+            <div class="receipt-meta-group">
+                <h4>Transaction Details</h4>
+                <div class="receipt-meta-item">
+                    <span class="receipt-meta-label">Receipt Number:</span>
+                    <span class="receipt-meta-value">{{ receipt.receipt_no }}</span>
+                </div>
+                <div class="receipt-meta-item">
+                    <span class="receipt-meta-label">Payment ID:</span>
+                    <span class="receipt-meta-value">{{ receipt.payment_id }}</span>
+                </div>
+                <div class="receipt-meta-item">
+                    <span class="receipt-meta-label">Transaction Date:</span>
+                    <span class="receipt-meta-value">{{ receipt.payment_date }}</span>
+                </div>
+                <div class="receipt-meta-item">
+                    <span class="receipt-meta-label">Payment Method:</span>
+                    <span class="receipt-meta-value">{{ receipt.payment_method }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Financial Statement Table -->
+        <table class="receipt-table">
+            <thead>
+                <tr>
+                    <th>Description</th>
+                    <th style="text-align: right;">Amount (₹)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>
+                        <strong>College Fee Installment</strong><br>
+                        <span style="font-size: 0.8rem; color: var(--text-secondary);">
+                            Category: {{ fee.description }} (Academic Year: {{ fee.academic_year }})
+                        </span>
+                    </td>
+                    <td style="text-align: right; font-weight: 700;">
+                        ₹{{ "{:,.2f}".format(receipt.amount) }}
+                    </td>
+                </tr>
+                <tr class="receipt-total-row">
+                    <td>Total Amount Paid in this Transaction</td>
+                    <td style="text-align: right; color: var(--accent-color);">
+                        ₹{{ "{:,.2f}".format(receipt.amount) }}
+                    </td>
+                </tr>
+                <tr>
+                    <td>Total Course Fee Assigned</td>
+                    <td style="text-align: right;">₹{{ "{:,.2f}".format(fee.total_fee) }}</td>
+                </tr>
+                <tr>
+                    <td>Total Cumulative Paid Fee</td>
+                    <td style="text-align: right; color: var(--accent-color);">₹{{ "{:,.2f}".format(fee.paid_fee) }}</td>
+                </tr>
+                <tr style="background-color: #fff7ed; font-weight: 700;">
+                    <td style="color: {% if fee.pending_fee > 0 %}var(--danger-color){% else %}var(--accent-color){% endif %};">
+                        Remaining Pending Balance
+                    </td>
+                    <td style="text-align: right; color: {% if fee.pending_fee > 0 %}var(--danger-color){% else %}var(--accent-color){% endif %};">
+                        ₹{{ "{:,.2f}".format(fee.pending_fee) }}
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Receipt Footer: Stamp & Signatures -->
+        <div class="receipt-footer">
+            <div>
+                <div class="stamp-box">
+                    ✔ PAYMENT VERIFIED<br>
+                    <span style="font-size: 0.75rem; font-weight: normal;">COLLEGE ACCOUNTS SECTION</span>
+                </div>
+                <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.5rem;">
+                    * Computer generated receipt. No physical signature required.
+                </div>
+            </div>
+
+            <div class="signature-line">
+                <div class="signature-line-bar"></div>
+                <div style="font-size: 0.8rem; font-weight: 600;">Authorized Signatory</div>
+                <div style="font-size: 0.75rem; color: var(--text-secondary);">Apex Institute of Technology</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons (Hidden when printing or saving as PDF) -->
+    <div class="receipt-actions no-print">
+        <button type="button" class="btn btn-primary btn-lg" onclick="window.print()">
+            🖨️ Print / Save as PDF
+        </button>
+
+        {% if session.get('role') == 'admin' %}
+            <a href="{{ url_for('admin_transactions') }}" class="btn btn-secondary btn-lg">
+                &larr; Back to Transactions
+            </a>
+        {% else %}
+            <a href="{{ url_for('student_dashboard') }}" class="btn btn-secondary btn-lg">
+                &larr; Back to Student Dashboard
+            </a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

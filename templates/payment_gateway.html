@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Razorpay Payment Gateway (Simulated) | College Fee Portal{% endblock %}
+
+{% block content %}
+<div class="gateway-container">
+    <!-- Razorpay Header Bar -->
+    <div class="gateway-header">
+        <div class="gateway-brand">
+            <div class="gateway-brand-logo">R</div>
+            <div>
+                <div class="gateway-merchant-name">Apex Institute of Technology</div>
+                <div style="font-size: 0.75rem; opacity: 0.8;">College Fee Collection Portal</div>
+            </div>
+        </div>
+        <div>
+            <span class="gateway-badge">🔒 256-Bit SSL Encrypted</span>
+        </div>
+    </div>
+
+    <!-- Amount & Order Information -->
+    <div class="gateway-amount-box">
+        <div>
+            <div class="gateway-amount-label">Order Reference</div>
+            <div style="font-size: 0.9rem; font-weight: 700; color: var(--secondary-color);">
+                {{ order.order_id }}
+            </div>
+            <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.2rem;">
+                Paying as: <strong>{{ order.student_name }}</strong> ({{ order.student_id }})
+            </div>
+        </div>
+        <div style="text-align: right;">
+            <div class="gateway-amount-label">Amount Payable</div>
+            <div class="gateway-amount-val">₹{{ "{:,.2f}".format(order.amount) }}</div>
+        </div>
+    </div>
+
+    <!-- Simulated Gateway Body -->
+    <div class="gateway-body">
+        <!-- Educational Banner explaining Razorpay Flow -->
+        <div class="sim-notice">
+            <strong>🎓 Razorpay Integration Simulation:</strong><br>
+            This page demonstrates the exact 3-step checkout flow of Razorpay:
+            <em>Order Creation &rarr; Gateway Redirection &rarr; Signature/Payment Capture</em>.
+            In production, Razorpay API Keys (<code>rzp_test_xxx</code> / <code>KEY_SECRET</code>) and 
+            <code>checkout.razorpay.com/v1/checkout.js</code> replace this simulated screen.
+        </div>
+
+        <form method="POST" action="{{ url_for('process_payment') }}">
+            <h4 style="font-size: 0.95rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.8rem;">
+                Select Payment Method
+            </h4>
+
+            <div class="payment-methods-tabs">
+                <!-- Option 1: UPI -->
+                <label class="payment-option-card" for="method_upi">
+                    <input type="radio" id="method_upi" name="payment_method" value="UPI (Google Pay / PhonePe / Paytm)" checked onclick="showMethodDetails('upi')">
+                    <div style="font-size: 1.5rem;">📱</div>
+                    <div class="payment-option-info">
+                        <div class="payment-option-title">UPI - Instant Payment</div>
+                        <div class="payment-option-desc">Google Pay, PhonePe, Paytm, or any UPI ID</div>
+                    </div>
+                </label>
+
+                <!-- Option 2: Debit / Credit Cards -->
+                <label class="payment-option-card" for="method_card">
+                    <input type="radio" id="method_card" name="payment_method" value="Debit / Credit Card (Visa/Mastercard/RuPay)" onclick="showMethodDetails('card')">
+                    <div style="font-size: 1.5rem;">💳</div>
+                    <div class="payment-option-info">
+                        <div class="payment-option-title">Credit / Debit Card</div>
+                        <div class="payment-option-desc">Visa, MasterCard, RuPay, Maestro</div>
+                    </div>
+                </label>
+
+                <!-- Option 3: Net Banking -->
+                <label class="payment-option-card" for="method_netbanking">
+                    <input type="radio" id="method_netbanking" name="payment_method" value="Net Banking (Online Banking)" onclick="showMethodDetails('netbanking')">
+                    <div style="font-size: 1.5rem;">🏦</div>
+                    <div class="payment-option-info">
+                        <div class="payment-option-title">Net Banking</div>
+                        <div class="payment-option-desc">SBI, HDFC, ICICI, Axis, PNB & 50+ banks</div>
+                    </div>
+                </label>
+            </div>
+
+            <!-- Dynamic Details Section for Simulation -->
+            <div id="details-upi" style="background-color: #f8fafc; padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color); margin-bottom: 1.5rem;">
+                <label class="form-label" style="font-size: 0.85rem;">Simulated Virtual Payment Address (VPA / UPI ID)</label>
+                <input type="text" class="form-control" value="{{ order.student_id|lower }}@okhdfcbank" readonly style="background-color: #ffffff; color: var(--text-secondary);">
+                <div class="form-text">Instant mock authorization will approve on click.</div>
+            </div>
+
+            <div id="details-card" style="display: none; background-color: #f8fafc; padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color); margin-bottom: 1.5rem;">
+                <div class="form-group" style="margin-bottom: 0.6rem;">
+                    <label class="form-label" style="font-size: 0.85rem;">Card Number</label>
+                    <input type="text" class="form-control" value="•••• •••• •••• 4242" readonly style="background-color: #ffffff;">
+                </div>
+                <div class="form-row">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label" style="font-size: 0.85rem;">Expiry Date</label>
+                        <input type="text" class="form-control" value="12/28" readonly style="background-color: #ffffff;">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label" style="font-size: 0.85rem;">CVV</label>
+                        <input type="password" class="form-control" value="•••" readonly style="background-color: #ffffff;">
+                    </div>
+                </div>
+            </div>
+
+            <div id="details-netbanking" style="display: none; background-color: #f8fafc; padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color); margin-bottom: 1.5rem;">
+                <label class="form-label" style="font-size: 0.85rem;">Selected Bank</label>
+                <input type="text" class="form-control" value="State Bank of India (Simulated Gateway)" readonly style="background-color: #ffffff;">
+            </div>
+
+            <!-- Action Buttons -->
+            <button type="submit" class="btn btn-success btn-block btn-lg" style="margin-bottom: 0.8rem; font-size: 1.1rem;">
+                ✅ Authorize & Pay ₹{{ "{:,.2f}".format(order.amount) }}
+            </button>
+
+            <a href="{{ url_for('cancel_payment') }}" class="btn btn-secondary btn-block">
+                ❌ Cancel Transaction
+            </a>
+        </form>
+    </div>
+</div>
+
+<script>
+    function showMethodDetails(method) {
+        document.getElementById('details-upi').style.display = (method === 'upi') ? 'block' : 'none';
+        document.getElementById('details-card').style.display = (method === 'card') ? 'block' : 'none';
+        document.getElementById('details-netbanking').style.display = (method === 'netbanking') ? 'block' : 'none';
+    }
+</script>
+{% endblock %}

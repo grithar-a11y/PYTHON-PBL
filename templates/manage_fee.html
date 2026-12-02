@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Fee Structure | {{ student.student_id }}{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card" style="max-width: 580px;">
+        <div class="auth-header">
+            <h2 class="auth-title">
+                {% if fee %}Update Fee Structure{% else %}Assign Fee Structure{% endif %}
+            </h2>
+            <p class="auth-subtitle">Configure academic fee details for {{ student.name }}</p>
+        </div>
+
+        <!-- Student Profile Box -->
+        <div style="background-color: #f8fafc; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.4rem; font-size: 0.95rem;">
+                <span style="color: var(--text-secondary);">Student ID:</span>
+                <strong>{{ student.student_id }}</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.4rem; font-size: 0.95rem;">
+                <span style="color: var(--text-secondary);">Full Name:</span>
+                <strong>{{ student.name }}</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.4rem; font-size: 0.95rem;">
+                <span style="color: var(--text-secondary);">Course:</span>
+                <span>{{ student.course }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.4rem; font-size: 0.95rem;">
+                <span style="color: var(--text-secondary);">Email:</span>
+                <span>{{ student.email }}</span>
+            </div>
+
+            {% if already_paid > 0 %}
+                <div style="display: flex; justify-content: space-between; padding-top: 0.6rem; border-top: 1px dashed var(--border-dark); font-size: 0.95rem;">
+                    <span style="color: var(--accent-color); font-weight: 600;">Amount Already Paid:</span>
+                    <strong style="color: var(--accent-color);">₹{{ "{:,.2f}".format(already_paid) }}</strong>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Fee Configuration Form -->
+        <form method="POST" action="{{ url_for('manage_fee', student_id=student.student_id) }}">
+            <!-- Total Fee -->
+            <div class="form-group">
+                <label for="total_fee" class="form-label">Total Assigned Fee (₹)</label>
+                <input type="number" id="total_fee" name="total_fee" class="form-control"
+                       min="{% if already_paid > 0 %}{{ already_paid }}{% else %}1{% endif %}" 
+                       step="any"
+                       placeholder="e.g. 65000"
+                       value="{{ fee.total_fee if fee else '' }}" required autofocus>
+                {% if already_paid > 0 %}
+                    <div class="form-text" style="color: var(--danger-color);">
+                        Note: Cannot be set lower than ₹{{ "{:,.2f}".format(already_paid) }} (already paid by student).
+                    </div>
+                {% else %}
+                    <div class="form-text">Enter total fee for the academic session/year.</div>
+                {% endif %}
+            </div>
+
+            <!-- Fee Description / Breakdown -->
+            <div class="form-group">
+                <label for="description" class="form-label">Fee Breakdown / Description</label>
+                <input type="text" id="description" name="description" class="form-control"
+                       placeholder="e.g. Tuition: 45000, Lab & Library: 15000, Exam: 5000"
+                       value="{{ fee.description if fee else 'Tuition, Lab & Examination Fee' }}" required>
+                <div class="form-text">Explain what charges are included in this fee.</div>
+            </div>
+
+            <!-- Academic Year -->
+            <div class="form-group">
+                <label for="academic_year" class="form-label">Academic Year</label>
+                <input type="text" id="academic_year" name="academic_year" class="form-control"
+                       placeholder="e.g. 2026-2027"
+                       value="{{ fee.academic_year if fee else '2026-2027' }}" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-bottom: 0.8rem;">
+                💾 Save Fee Structure
+            </button>
+
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary btn-block">
+                Cancel & Return
+            </a>
+        </form>
+    </div>
+</div>
+{% endblock %}
