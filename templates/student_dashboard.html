@@ -3,83 +3,73 @@
 {% block title %}Student Dashboard | Fee Management System{% endblock %}
 
 {% block content %}
-<!-- Student Profile Banner -->
-<div class="card" style="background: linear-gradient(to right, #ffffff, #f0f7ff); border-left: 4px solid var(--primary-color);">
-    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-        <div>
-            <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.3rem;">
-                <h2 style="font-size: 1.5rem; color: var(--secondary-color);">{{ session.get('name') }}</h2>
-                <span class="badge" style="background-color: var(--primary-light); color: var(--primary-color); font-size: 0.85rem;">
-                    {{ session.get('student_id') }}
-                </span>
+<!-- Student ID Card Box -->
+<div class="student-id-card">
+    <div class="student-id-header">
+        <span class="student-id-college">Apex Institute of Technology &bull; Student Identity Card</span>
+        <span style="font-size: 0.85rem; opacity: 0.9;">Academic Year: {{ fee.academic_year }}</span>
+    </div>
+
+    <div class="student-id-body">
+        <!-- Left: Student Portrait Photo & ID -->
+        <div class="student-id-photo-box">
+            <div class="student-id-photo" aria-label="Student Portrait">
+                <svg viewBox="0 0 120 140" width="110" height="128" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="60" cy="48" r="24" fill="#2563eb" opacity="0.85"/>
+                    <path d="M22 128 C22 96, 98 96, 98 128 Z" fill="#1e3a8a" opacity="0.85"/>
+                </svg>
             </div>
-            <p style="color: var(--text-secondary); font-size: 0.95rem;">
-                <strong>Course:</strong> {{ session.get('course') }} &nbsp;|&nbsp; 
-                <strong>Email:</strong> {{ session.get('email') }} &nbsp;|&nbsp;
-                <strong>Academic Year:</strong> {{ fee.academic_year }}
-            </p>
+            <span class="student-id-number">{{ session.get('student_id') }}</span>
         </div>
 
-        <div>
-            {% if fee.total_fee > 0 and fee.pending_fee > 0 %}
-                <a href="{{ url_for('pay_fee') }}" class="btn btn-success btn-lg">
-                    💳 Pay Fees Now (₹{{ "{:,.2f}".format(fee.pending_fee) }})
-                </a>
-            {% elif fee.total_fee > 0 and fee.pending_fee == 0 %}
-                <button class="btn btn-secondary btn-lg" disabled>
-                    ✅ All Dues Cleared
-                </button>
-            {% else %}
-                <button class="btn btn-secondary btn-lg" disabled title="No fee has been assigned yet">
-                    💳 Pay Fees (Pending Assignment)
-                </button>
-            {% endif %}
-        </div>
-    </div>
-</div>
+        <!-- Right: Student Details (Name, Branch, DOB, Email, Academic Year) -->
+        <div class="student-id-info">
+            <div class="student-id-name-row">
+                <h2 class="student-id-name">{{ session.get('name') }}</h2>
+                {% if fee.status == 'Paid' %}
+                    <span class="badge badge-paid" style="font-size: 0.9rem; padding: 0.35rem 0.85rem;">Fully Paid</span>
+                {% elif fee.status == 'Partial' %}
+                    <span class="badge badge-partial" style="font-size: 0.9rem; padding: 0.35rem 0.85rem;">Partially Paid</span>
+                {% elif fee.status == 'Pending' %}
+                    <span class="badge badge-pending" style="font-size: 0.9rem; padding: 0.35rem 0.85rem;">Payment Pending</span>
+                {% endif %}
+            </div>
 
-<!-- Automatic Fee Summary Cards -->
-<div class="stats-grid">
-    <!-- Card 1: Total Fee -->
-    <div class="stat-card blue">
-        <div class="stat-label">Total Fee Assigned</div>
-        <div class="stat-value">₹{{ "{:,.2f}".format(fee.total_fee) }}</div>
-        <div class="stat-meta">{{ fee.description }}</div>
-    </div>
+            <div class="student-id-grid">
+                <div>
+                    <div class="student-id-field-label">Branch</div>
+                    <div class="student-id-field-value">{{ session.get('course') }}</div>
+                </div>
+                <div>
+                    <div class="student-id-field-label">Date of Birth (DOB)</div>
+                    <div class="student-id-field-value">{{ session.get('dob') or 'Not Provided' }}</div>
+                </div>
+                <div>
+                    <div class="student-id-field-label">Email</div>
+                    <div class="student-id-field-value">{{ session.get('email') }}</div>
+                </div>
+                <div>
+                    <div class="student-id-field-label">Academic Year</div>
+                    <div class="student-id-field-value">{{ fee.academic_year }}</div>
+                </div>
+            </div>
 
-    <!-- Card 2: Paid Fee -->
-    <div class="stat-card green">
-        <div class="stat-label">Total Fee Paid</div>
-        <div class="stat-value" style="color: var(--accent-color);">
-            ₹{{ "{:,.2f}".format(fee.paid_fee) }}
+            <div class="student-id-actions">
+                {% if fee.total_fee > 0 and fee.pending_fee > 0 %}
+                    <a href="{{ url_for('pay_fee') }}" class="btn btn-success btn-lg">
+                        💳 Pay Fees Now (₹{{ "{:,.2f}".format(fee.pending_fee) }})
+                    </a>
+                {% elif fee.total_fee > 0 and fee.pending_fee == 0 %}
+                    <button class="btn btn-secondary btn-lg" disabled>
+                        ✅ All Dues Cleared
+                    </button>
+                {% else %}
+                    <button class="btn btn-secondary btn-lg" disabled title="No fee has been assigned yet">
+                        💳 Pay Fees (Pending Assignment)
+                    </button>
+                {% endif %}
+            </div>
         </div>
-        <div class="stat-meta">Verified online transactions</div>
-    </div>
-
-    <!-- Card 3: Pending Balance -->
-    <div class="stat-card {% if fee.pending_fee > 0 %}red{% else %}green{% endif %}">
-        <div class="stat-label">Remaining Balance Due</div>
-        <div class="stat-value" style="color: {% if fee.pending_fee > 0 %}var(--danger-color){% else %}var(--accent-color){% endif %};">
-            ₹{{ "{:,.2f}".format(fee.pending_fee) }}
-        </div>
-        <div class="stat-meta">Automatically computed</div>
-    </div>
-
-    <!-- Card 4: Status -->
-    <div class="stat-card amber">
-        <div class="stat-label">Current Status</div>
-        <div style="margin-top: 0.4rem;">
-            {% if fee.status == 'Paid' %}
-                <span class="badge badge-paid" style="font-size: 0.95rem; padding: 0.4rem 0.8rem;">Fully Paid</span>
-            {% elif fee.status == 'Partial' %}
-                <span class="badge badge-partial" style="font-size: 0.95rem; padding: 0.4rem 0.8rem;">Partially Paid</span>
-            {% elif fee.status == 'Pending' %}
-                <span class="badge badge-pending" style="font-size: 0.95rem; padding: 0.4rem 0.8rem;">Payment Pending</span>
-            {% else %}
-                <span class="badge badge-not-assigned" style="font-size: 0.95rem; padding: 0.4rem 0.8rem;">Fee Not Assigned</span>
-            {% endif %}
-        </div>
-        <div class="stat-meta">Real-time status</div>
     </div>
 </div>
 

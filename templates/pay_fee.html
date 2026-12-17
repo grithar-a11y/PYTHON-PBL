@@ -3,6 +3,71 @@
 {% block title %}Pay Fees | College Fee Management System{% endblock %}
 
 {% block content %}
+<!-- Automatic Fee Summary Boxes -->
+<div class="stats-grid">
+    <!-- Box 1: Total Fee Assigned -->
+    <div class="stat-card blue">
+        <div class="stat-label">Total Fee Assigned</div>
+        <div class="stat-value">₹{{ "{:,.2f}".format(fee.total_fee) }}</div>
+        <div class="stat-meta">{{ fee.description }}</div>
+    </div>
+
+    <!-- Box 2: Total Fee Paid -->
+    <div class="stat-card green">
+        <div class="stat-label">Total Fee Paid</div>
+        <div class="stat-value" style="color: var(--accent-color);">
+            ₹{{ "{:,.2f}".format(fee.paid_fee) }}
+        </div>
+        <div class="stat-meta">Verified online transactions</div>
+    </div>
+
+    <!-- Box 3: Remaining Balance Due -->
+    <div class="stat-card {% if fee.pending_fee > 0 %}red{% else %}green{% endif %}">
+        <div class="stat-label">Remaining Balance Due</div>
+        <div class="stat-value" style="color: {% if fee.pending_fee > 0 %}var(--danger-color){% else %}var(--accent-color){% endif %};">
+            ₹{{ "{:,.2f}".format(fee.pending_fee) }}
+        </div>
+        <div class="stat-meta">Automatically computed</div>
+    </div>
+
+    <!-- Box 4: Current Status -->
+    <div class="stat-card amber">
+        <div class="stat-label">Current Status</div>
+        <div style="margin-top: 0.4rem;">
+            {% if fee.status == 'Paid' %}
+                <span class="badge badge-paid" style="font-size: 0.95rem; padding: 0.4rem 0.8rem;">Fully Paid</span>
+            {% elif fee.status == 'Partial' %}
+                <span class="badge badge-partial" style="font-size: 0.95rem; padding: 0.4rem 0.8rem;">Partially Paid</span>
+            {% elif fee.status == 'Pending' %}
+                <span class="badge badge-pending" style="font-size: 0.95rem; padding: 0.4rem 0.8rem;">Payment Pending</span>
+            {% else %}
+                <span class="badge badge-not-assigned" style="font-size: 0.95rem; padding: 0.4rem 0.8rem;">Fee Not Assigned</span>
+            {% endif %}
+        </div>
+        <div class="stat-meta">Real-time status</div>
+    </div>
+</div>
+
+{% if fee.total_fee <= 0 %}
+    <div class="card" style="background-color: #fefce8; border: 1px solid #fef08a; text-align: center; padding: 1.8rem;">
+        <div style="font-size: 2rem; margin-bottom: 0.5rem;">📋</div>
+        <h3 style="color: #854d0e; font-size: 1.15rem; margin-bottom: 0.4rem;">No fee has been assigned yet</h3>
+        <p style="color: #713f12; font-size: 0.9rem; max-width: 600px; margin: 0 auto 1.2rem;">
+            The college administration has not yet configured your fee structure for this academic term.
+            Once the admin assigns your tuition/exam fees, you will be able to pay online here.
+        </p>
+        <a href="{{ url_for('student_dashboard') }}" class="btn btn-secondary">&larr; Back to Dashboard</a>
+    </div>
+{% elif fee.pending_fee <= 0 %}
+    <div class="card" style="background-color: var(--accent-light); border: 1px solid #a7f3d0; text-align: center; padding: 1.8rem;">
+        <div style="font-size: 2rem; margin-bottom: 0.5rem;">✅</div>
+        <h3 style="color: #065f46; font-size: 1.15rem; margin-bottom: 0.4rem;">All Dues Cleared!</h3>
+        <p style="color: #065f46; font-size: 0.9rem; max-width: 600px; margin: 0 auto 1.2rem;">
+            Your total fee of ₹{{ "{:,.2f}".format(fee.total_fee) }} has been fully paid. Remaining balance is ₹0.00.
+        </p>
+        <a href="{{ url_for('student_dashboard') }}" class="btn btn-primary">&larr; Back to Dashboard</a>
+    </div>
+{% else %}
 <div class="auth-wrapper">
     <div class="auth-card" style="max-width: 540px;">
         <div class="auth-header">
@@ -75,4 +140,5 @@
         document.getElementById('amount').value = val;
     }
 </script>
+{% endif %}
 {% endblock %}
